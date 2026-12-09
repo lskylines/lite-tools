@@ -1,0 +1,53 @@
+:root {
+  --bg-page: #f5f7fa;
+  --bg-card: #ffffff;
+  --text-primary: #1f2937;
+  --text-muted: #6b7280;
+  --border-color: #e5e7eb;
+  --accent: #18a058;
+  --danger: #d03050;
+}
+
+html.dark {
+  --bg-page: #121212;
+  --bg-card: #1e1e1e;
+  --text-primary: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border-color: #2e2e2e;
+  --accent: #63e2b7;
+  --danger: #e88080;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}

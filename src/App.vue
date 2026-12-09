@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import MainLayout from '@/layouts/MainLayout.vue'
+import TokenGenerator from '@/tools/token-generator/TokenGenerator.vue'
 
 interface MockTool {
   id: string
   name: string
   category: string
   chapter: string
+  ready: boolean
   description: string
 }
 
@@ -15,7 +17,8 @@ const mockTools: MockTool[] = [
     id: 'token-generator',
     name: 'Token / 密码生成器',
     category: '计算类',
-    chapter: '第 2 章上线',
+    chapter: '已上线',
+    ready: true,
     description: '按长度与字符集实时生成高强度随机字符串或密码，支持一键刷新。',
   },
   {
@@ -23,6 +26,7 @@ const mockTools: MockTool[] = [
     name: 'JSON 格式化与校验器',
     category: '校验转换类',
     chapter: '第 3 章上线',
+    ready: false,
     description: '实时格式化与压缩 JSON，精准提示语法错误位置并支持一键复制。',
   },
   {
@@ -30,6 +34,7 @@ const mockTools: MockTool[] = [
     name: '二维码生成器',
     category: '生成类',
     chapter: '第 4 章上线',
+    ready: false,
     description: '输入链接或文本即时绘制高清二维码，可配置颜色、容错级别并下载 PNG。',
   },
 ]
@@ -38,7 +43,6 @@ const activeId = ref('home')
 
 const selectedTool = computed(() => mockTools.find(item => item.id === activeId.value) ?? null)
 
-console.log("xxx", selectedTool)
 function handleSelect(id: string) {
   activeId.value = id
 }
@@ -51,19 +55,33 @@ function handleSelect(id: string) {
     @select="handleSelect"
   >
     <section class="hero">
-      <h1 class="hero-title">
-        {{ selectedTool ? selectedTool.name : '全部工具' }}
-      </h1>
+      <div class="hero-top">
+        <h1 class="hero-title">
+          {{ selectedTool ? selectedTool.name : '全部工具' }}
+        </h1>
+        <button
+          v-if="selectedTool"
+          type="button"
+          class="hero-back-btn"
+          @click="handleSelect('home')"
+        >
+          返回全部工具
+        </button>
+      </div>
       <p class="hero-subtitle">
         {{
           selectedTool
-            ? `${selectedTool.description}（当前为第 1 章骨架占位，${selectedTool.chapter}）`
+            ? selectedTool.ready
+              ? selectedTool.description
+              : `${selectedTool.description}（当前为骨架占位，${selectedTool.chapter}）`
             : '轻量、纯前端、打开即用的个人效率工具箱。所有数据仅在本地浏览器处理。'
         }}
       </p>
     </section>
 
-    <div v-if="selectedTool" class="placeholder-panel">
+    <TokenGenerator v-if="selectedTool?.id === 'token-generator'" />
+
+    <div v-else-if="selectedTool" class="placeholder-panel">
       <div class="placeholder-badge">{{ selectedTool.chapter }}</div>
       <p class="placeholder-text">
         该工具的交互逻辑将在后续章节逐步落地。
@@ -104,12 +122,39 @@ function handleSelect(id: string) {
   margin-bottom: 24px;
 }
 
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
 .hero-title {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.3;
   color: var(--text-primary);
+}
+
+.hero-back-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.hero-back-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .hero-subtitle {
@@ -157,7 +202,7 @@ function handleSelect(id: string) {
 
 .card-category {
   padding: 2px 8px;
-  border-radius: 9999px;
+  border-radius: 999px;
   background-color: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
   font-weight: 600;
@@ -177,7 +222,7 @@ function handleSelect(id: string) {
 .card-desc {
   margin: 0;
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.7;
   color: var(--text-muted);
 }
 

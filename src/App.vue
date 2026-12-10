@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import MainLayout from '@/layouts/MainLayout.vue'
+import JsonFormatter from '@/tools/json-formatter/JsonFormatter.vue'
 import TokenGenerator from '@/tools/token-generator/TokenGenerator.vue'
 
 interface MockTool {
@@ -25,8 +26,8 @@ const mockTools: MockTool[] = [
     id: 'json-formatter',
     name: 'JSON 格式化与校验器',
     category: '校验转换类',
-    chapter: '第 3 章上线',
-    ready: false,
+    chapter: '已上线',
+    ready: true,
     description: '实时格式化与压缩 JSON，精准提示语法错误位置并支持一键复制。',
   },
   {
@@ -80,6 +81,8 @@ function handleSelect(id: string) {
     </section>
 
     <TokenGenerator v-if="selectedTool?.id === 'token-generator'" />
+
+    <JsonFormatter v-else-if="selectedTool?.id === 'json-formatter'" />
 
     <div v-else-if="selectedTool" class="placeholder-panel">
       <div class="placeholder-badge">{{ selectedTool.chapter }}</div>

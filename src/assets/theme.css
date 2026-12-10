@@ -5,6 +5,7 @@
   --text-muted: #6b7280;
   --border-color: #e5e7eb;
   --accent: #18a058;
+  --text-on-accent: #ffffff;
   --danger: #d03050;
 }
 
@@ -15,6 +16,7 @@ html.dark {
   --text-muted: #9ca3af;
   --border-color: #2e2e2e;
   --accent: #63e2b7;
+  --text-on-accent: #0f172a;
   --danger: #e88080;
 }
 

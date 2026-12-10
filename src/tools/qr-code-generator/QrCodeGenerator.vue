@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import CopyableBox from '@/components/CopyableBox.vue'
 import {
   DEFAULT_QR_TEXT,
   exportCanvasToPngDataUrl,
@@ -102,10 +103,6 @@ function fillSample() {
   text.value = DEFAULT_QR_TEXT
 }
 
-function clearInput() {
-  text.value = ''
-}
-
 onBeforeUnmount(() => {
   if (downloadTimer !== null) {
     clearTimeout(downloadTimer)
@@ -117,10 +114,23 @@ onBeforeUnmount(() => {
 <template>
   <div class="qr-tool">
     <div class="qr-grid">
-      <section class="panel" aria-label="二维码内容与样式配置">
-        <div class="panel-header">
-          <label for="qr-input" class="panel-label">文本或链接</label>
-          <div class="header-actions">
+      <div class="left-stack">
+        <CopyableBox
+          v-model="text"
+          title="文本或链接"
+          clearable
+          copyable
+          copy-label="复制文本"
+          :monospace="false"
+          min-height="112px"
+          placeholder="输入网址、微信号或任意文本..."
+          :error-message="errorMessage"
+          input-test-id="qr-input"
+          error-test-id="qr-error"
+          clear-test-id="qr-clear-btn"
+          copy-test-id="qr-copy-btn"
+        >
+          <template #header-extra>
             <button
               type="button"
               class="ghost-btn"
@@ -129,108 +139,83 @@ onBeforeUnmount(() => {
             >
               填入示例
             </button>
-            <button
-              type="button"
-              class="ghost-btn"
-              :disabled="!text"
-              data-testid="qr-clear-btn"
-              @click="clearInput"
-            >
-              清空
-            </button>
-          </div>
-        </div>
+          </template>
+        </CopyableBox>
 
-        <textarea
-          id="qr-input"
-          v-model="text"
-          class="text-input"
-          :class="{ 'is-error': Boolean(errorMessage) }"
-          placeholder="输入网址、微信号或任意文本..."
-          data-testid="qr-input"
-        />
-
-        <div
-          v-if="errorMessage"
-          class="error-banner"
-          role="alert"
-          data-testid="qr-error"
-        >
-          {{ errorMessage }}
-        </div>
-
-        <div class="config-block">
-          <div class="config-row">
-            <label for="qr-size" class="config-label">尺寸</label>
-            <span class="mono-value" data-testid="qr-size-value">{{ size }} px</span>
-          </div>
-          <input
-            id="qr-size"
-            v-model.number="size"
-            type="range"
-            class="range-slider"
-            :min="MIN_QR_SIZE"
-            :max="MAX_QR_SIZE"
-            step="10"
-            data-testid="qr-size-slider"
-          >
-        </div>
-
-        <div class="color-grid">
-          <label class="color-field">
-            <span class="config-label">前景色</span>
-            <div class="color-control">
-              <input
-                v-model="foreground"
-                type="color"
-                class="color-picker"
-                data-testid="qr-fg-input"
-              >
-              <span class="mono-value">{{ foreground }}</span>
+        <section class="panel" aria-label="二维码样式配置">
+          <div class="config-block">
+            <div class="config-row">
+              <label for="qr-size" class="config-label">尺寸</label>
+              <span class="mono-value" data-testid="qr-size-value">{{ size }} px</span>
             </div>
-          </label>
-
-          <label class="color-field">
-            <span class="config-label">背景色</span>
-            <div class="color-control">
-              <input
-                v-model="background"
-                type="color"
-                class="color-picker"
-                data-testid="qr-bg-input"
-              >
-              <span class="mono-value">{{ background }}</span>
-            </div>
-          </label>
-        </div>
-
-        <div class="config-block">
-          <div class="config-row">
-            <label for="qr-level" class="config-label">容错级别</label>
-            <button
-              type="button"
-              class="link-btn"
-              @click="resetColors"
+            <input
+              id="qr-size"
+              v-model.number="size"
+              type="range"
+              class="range-slider"
+              :min="MIN_QR_SIZE"
+              :max="MAX_QR_SIZE"
+              step="10"
+              data-testid="qr-size-slider"
             >
-              重置配色
-            </button>
           </div>
-          <select
-            id="qr-level"
-            v-model="errorCorrectionLevel"
-            class="select-input"
-            data-testid="qr-level-select"
-          >
-            <option
-              v-for="item in QR_LEVEL_OPTIONS"
-              :key="item.value"
-              :value="item.value"
+
+          <div class="color-grid">
+            <label class="color-field">
+              <span class="config-label">前景色</span>
+              <div class="color-control">
+                <input
+                  v-model="foreground"
+                  type="color"
+                  class="color-picker"
+                  data-testid="qr-fg-input"
+                >
+                <span class="mono-value">{{ foreground }}</span>
+              </div>
+            </label>
+
+            <label class="color-field">
+              <span class="config-label">背景色</span>
+              <div class="color-control">
+                <input
+                  v-model="background"
+                  type="color"
+                  class="color-picker"
+                  data-testid="qr-bg-input"
+                >
+                <span class="mono-value">{{ background }}</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="config-block">
+            <div class="config-row">
+              <label for="qr-level" class="config-label">容错级别</label>
+              <button
+                type="button"
+                class="link-btn"
+                @click="resetColors"
+              >
+                重置配色
+              </button>
+            </div>
+            <select
+              id="qr-level"
+              v-model="errorCorrectionLevel"
+              class="select-input"
+              data-testid="qr-level-select"
             >
-              {{ item.label }} — {{ item.hint }}
-            </option>
-          </select>
-        </div>
-      </section>
+              <option
+                v-for="item in QR_LEVEL_OPTIONS"
+                :key="item.value"
+                :value="item.value"
+              >
+                {{ item.label }} — {{ item.hint }}
+              </option>
+            </select>
+          </div>
+        </section>
+      </div>
 
       <section class="panel preview-panel" aria-label="二维码预览与下载">
         <div class="panel-header">
@@ -292,6 +277,13 @@ onBeforeUnmount(() => {
   gap: 16px;
 }
 
+.left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
 .panel {
   padding: 20px;
   border-radius: 12px;
@@ -319,12 +311,6 @@ onBeforeUnmount(() => {
   color: var(--text-primary);
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .ghost-btn {
   padding: 6px 12px;
   border: 1px solid var(--border-color);
@@ -338,14 +324,9 @@ onBeforeUnmount(() => {
     color 0.15s ease;
 }
 
-.ghost-btn:hover:not(:disabled) {
+.ghost-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
-}
-
-.ghost-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 .link-btn {
@@ -356,41 +337,6 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-}
-
-.text-input {
-  width: 100%;
-  min-height: 112px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  font-size: 14px;
-  line-height: 1.6;
-  resize: vertical;
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.text-input:focus {
-  border-color: var(--accent);
-}
-
-.text-input.is-error,
-.text-input.is-error:focus {
-  border-color: var(--danger);
-}
-
-.error-banner {
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
-  background-color: color-mix(in srgb, var(--danger) 10%, transparent);
-  color: var(--danger);
-  font-size: 13px;
-  line-height: 1.5;
-  word-break: break-word;
 }
 
 .config-block {
@@ -519,7 +465,7 @@ onBeforeUnmount(() => {
   border: none;
   border-radius: 8px;
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--text-on-accent);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

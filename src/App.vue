@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolCard from '@/components/ToolCard.vue'
 import MainLayout from '@/layouts/MainLayout.vue'
 import JsonFormatter from '@/tools/json-formatter/JsonFormatter.vue'
 import QrCodeGenerator from '@/tools/qr-code-generator/QrCodeGenerator.vue'
@@ -73,9 +74,7 @@ function handleSelect(id: string) {
       <p class="hero-subtitle">
         {{
           selectedTool
-            ? selectedTool.ready
-              ? selectedTool.description
-              : `${selectedTool.description}（当前为骨架占位，${selectedTool.chapter}）`
+            ? selectedTool.description
             : '轻量、纯前端、打开即用的个人效率工具箱。所有数据仅在本地浏览器处理。'
         }}
       </p>
@@ -87,38 +86,16 @@ function handleSelect(id: string) {
 
     <QrCodeGenerator v-else-if="selectedTool?.id === 'qr-code-generator'" />
 
-    <div v-else-if="selectedTool" class="placeholder-panel">
-      <div class="placeholder-badge">{{ selectedTool.chapter }}</div>
-      <p class="placeholder-text">
-        该工具的交互逻辑将在后续章节逐步落地。
-      </p>
-      <button
-        type="button"
-        class="back-btn"
-        @click="handleSelect('home')"
-      >
-        返回工具列表
-      </button>
-    </div>
-
     <section v-else class="tools-grid" aria-label="工具列表">
-      <article
+      <ToolCard
         v-for="tool in mockTools"
         :key="tool.id"
-        class="tool-card"
-        tabindex="0"
-        role="button"
-        @click="handleSelect(tool.id)"
-        @keydown.enter.prevent="handleSelect(tool.id)"
-        @keydown.space.prevent="handleSelect(tool.id)"
-      >
-        <div class="card-meta">
-          <span class="card-category">{{ tool.category }}</span>
-          <span class="card-chapter">{{ tool.chapter }}</span>
-        </div>
-        <h2 class="card-title">{{ tool.name }}</h2>
-        <p class="card-desc">{{ tool.description }}</p>
-      </article>
+        :title="tool.name"
+        :description="tool.description"
+        :category="tool.category"
+        :status-text="tool.chapter"
+        @select="handleSelect(tool.id)"
+      />
     </section>
   </MainLayout>
 </template>
@@ -174,99 +151,6 @@ function handleSelect(id: string) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-}
-
-.tool-card {
-  padding: 20px;
-  border-radius: 12px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  cursor: pointer;
-  transition:
-    border-color 0.18s ease,
-    transform 0.18s ease,
-    background-color 0.2s ease;
-}
-
-.tool-card:hover,
-.tool-card:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-
-.card-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.card-category {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.card-chapter {
-  color: var(--text-muted);
-}
-
-.card-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.card-desc {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--text-muted);
-}
-
-.placeholder-panel {
-  padding: 28px 24px;
-  border-radius: 12px;
-  background-color: var(--bg-card);
-  border: 1px dashed var(--border-color);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.placeholder-badge {
-  padding: 3px 10px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent);
-  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
-}
-
-.placeholder-text {
-  margin: 0;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-.back-btn {
-  padding: 8px 14px;
-  border: none;
-  border-radius: 8px;
-  background-color: var(--accent);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 @media (min-width: 640px) {

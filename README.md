@@ -6,7 +6,7 @@
 
 ## 项目状态
 
-当前已完成 **第 1--4 章**（全局响应式骨架、亮/暗主题以及全部 3 个 MVP 工具均已上线），详细进度与验收标准见 [ROADMAP.md](./ROADMAP.md)。
+当前已完成 **第 1--5 章**（全局响应式骨架、亮/暗主题、全部 3 个 MVP 工具及通用组件重构均已落地），详细进度与验收标准见 [ROADMAP.md](./ROADMAP.md)。
 
 ## MVP 规划范围（V1.0）
 
@@ -40,7 +40,7 @@
 | 第 2 章 | 工具 #1（Token / 密码生成器：表单联动与 `service.ts` 纯函数解耦） | 已完成 |
 | 第 3 章 | 工具 #2（JSON 格式化与校验器：异常校验、报错态 UI、`useCopy` 剪贴板反馈） | 已完成 |
 | 第 4 章 | 工具 #3（二维码生成器：Canvas 实时重绘与 PNG 本地下载） | 已完成 |
-| 第 5 章 | 通用组件抽离重构（`<ToolCard>`、`<CopyableBox>`） | 待开始 |
+| 第 5 章 | 通用组件抽离重构（`<ToolCard>`、`<CopyableBox>`） | 已完成 |
 | 第 6 章 | 配置驱动自动注册、Pinia 收藏与搜索、构建上线 | 待开始 |
 
 ## 目录结构
@@ -49,7 +49,7 @@
 src/
 ├── assets/          # 全局样式与主题 CSS 变量（theme.css）
 ├── layouts/         # 全局骨架（MainLayout.vue）
-├── components/      # 通用组件（第 5 章：ToolCard.vue、CopyableBox.vue）
+├── components/      # 通用组件（ToolCard.vue、CopyableBox.vue）
 ├── composables/     # 组合式函数（useCopy.ts）
 ├── stores/          # Pinia 状态（第 6 章：tools.store.ts）
 ├── router/          # 路由配置（第 6 章：由 tools 清单自动生成）

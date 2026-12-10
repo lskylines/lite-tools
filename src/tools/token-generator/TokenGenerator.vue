@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import CopyableBox from '@/components/CopyableBox.vue'
 import {
   buildCharset,
   evaluateTokenStrength,
@@ -44,34 +45,26 @@ function regenerate() {
 
 <template>
   <div class="token-tool">
-    <section class="panel result-panel" aria-label="生成结果">
-      <div class="result-header">
-        <span class="panel-label">生成结果</span>
-        <div class="status-badges">
-          <span class="badge">{{ token.length }} 字符</span>
-          <span class="badge" :class="`is-${strength.level}`">
-            强度：{{ strength.label }}
-          </span>
-        </div>
-      </div>
+    <CopyableBox
+      :model-value="token"
+      title="生成结果"
+      readonly
+      copyable
+      copy-label="复制密码"
+      min-height="64px"
+      empty-text="请至少开启一种字符类型以生成 Token 或密码。"
+      output-test-id="token-output"
+      empty-test-id="token-empty"
+      copy-test-id="token-copy-btn"
+    >
+      <template #header-extra>
+        <span class="badge">{{ token.length }} 字符</span>
+        <span class="badge" :class="`is-${strength.level}`">
+          强度：{{ strength.label }}
+        </span>
+      </template>
 
-      <div
-        v-if="token"
-        class="token-output"
-        data-testid="token-output"
-      >
-        {{ token }}
-      </div>
-      <div
-        v-else
-        class="token-empty"
-        role="status"
-        data-testid="token-empty"
-      >
-        请至少开启一种字符类型以生成 Token 或密码。
-      </div>
-
-      <div class="result-actions">
+      <template #footer>
         <button
           type="button"
           class="primary-btn"
@@ -81,8 +74,8 @@ function regenerate() {
         >
           重新生成
         </button>
-      </div>
-    </section>
+      </template>
+    </CopyableBox>
 
     <section class="panel controls-panel" aria-label="生成配置">
       <div class="length-control">
@@ -159,25 +152,17 @@ function regenerate() {
   gap: 16px;
 }
 
-.result-header,
 .length-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .panel-label {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
-}
-
-.status-badges {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .badge {
@@ -203,49 +188,16 @@ function regenerate() {
   background-color: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
-.token-output {
-  padding: 16px;
-  border-radius: 10px;
-  background-color: var(--bg-page);
-  border: 1px solid var(--border-color);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--text-primary);
-  word-break: break-all;
-  user-select: all;
-}
-
-.token-empty {
-  padding: 20px 16px;
-  border-radius: 10px;
-  background-color: var(--bg-page);
-  border: 1px dashed var(--border-color);
-  font-size: 14px;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.result-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .primary-btn {
   padding: 9px 18px;
   border: none;
   border-radius: 8px;
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--text-on-accent);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.15s ease;
-}
-
-:global(html.dark) .primary-btn {
-  color: #0f172a;
 }
 
 .primary-btn:hover:not(:disabled) {

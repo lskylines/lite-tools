@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import MainLayout from '@/layouts/MainLayout.vue'
 import JsonFormatter from '@/tools/json-formatter/JsonFormatter.vue'
+import QrCodeGenerator from '@/tools/qr-code-generator/QrCodeGenerator.vue'
 import TokenGenerator from '@/tools/token-generator/TokenGenerator.vue'
 
 interface MockTool {
@@ -34,8 +35,8 @@ const mockTools: MockTool[] = [
     id: 'qr-code-generator',
     name: '二维码生成器',
     category: '生成类',
-    chapter: '第 4 章上线',
-    ready: false,
+    chapter: '已上线',
+    ready: true,
     description: '输入链接或文本即时绘制高清二维码，可配置颜色、容错级别并下载 PNG。',
   },
 ]
@@ -83,6 +84,8 @@ function handleSelect(id: string) {
     <TokenGenerator v-if="selectedTool?.id === 'token-generator'" />
 
     <JsonFormatter v-else-if="selectedTool?.id === 'json-formatter'" />
+
+    <QrCodeGenerator v-else-if="selectedTool?.id === 'qr-code-generator'" />
 
     <div v-else-if="selectedTool" class="placeholder-panel">
       <div class="placeholder-badge">{{ selectedTool.chapter }}</div>

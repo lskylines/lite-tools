@@ -1,21 +1,12 @@
 <script setup lang="ts">
 import { useDark, useToggle } from '@vueuse/core'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useToolsStore } from '@/stores/tools.store'
 
-export interface NavItem {
-  id: string
-  name: string
-  category: string
-}
-
-defineProps<{
-  navItems: NavItem[]
-  activeId: string
-}>()
-
-const emit = defineEmits<{
-  select: [id: string]
-}>()
+const route = useRoute()
+const router = useRouter()
+const toolsStore = useToolsStore()
 
 const isDark = useDark({
   storageKey: 'lite-tools-theme',
@@ -34,9 +25,20 @@ function closeDrawer() {
   isDrawerOpen.value = false
 }
 
-function handleSelect(id: string) {
-  emit('select', id)
+function navigateTo(path: string) {
+  if (path === '/') {
+    toolsStore.clearSearch()
+  }
+  void router.push(path)
   closeDrawer()
+}
+
+function handleSearchInput(event: Event) {
+  const value = (event.target as HTMLInputElement).value
+  toolsStore.searchQuery = value
+  if (value.trim() && route.path !== '/') {
+    void router.push('/')
+  }
 }
 
 function handleKeydown(event: KeyboardEvent) {
@@ -72,7 +74,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="brand-button"
-          @click="handleSelect('home')"
+          @click="navigateTo('/')"
         >
           <span class="brand-dot" aria-hidden="true" />
           <span class="brand-name">LiteTools</span>
@@ -91,23 +93,45 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="nav-item"
-          :class="{ 'is-active': activeId === 'home' }"
-          @click="handleSelect('home')"
+          :class="{ 'is-active': route.path === '/' }"
+          data-testid="nav-home"
+          @click="navigateTo('/')"
         >
           <span>全部工具</span>
         </button>
 
-        <div class="nav-section-title">MVP 工具列表</div>
+        <div class="nav-section-title">我的收藏</div>
+
+        <template v-if="toolsStore.favoriteTools.length > 0">
+          <button
+            v-for="tool in toolsStore.favoriteTools"
+            :key="`sidebar-fav-${tool.id}`"
+            type="button"
+            class="nav-item"
+            :class="{ 'is-active': route.path === tool.path }"
+            :data-testid="`sidebar-fav-${tool.id}`"
+            @click="navigateTo(tool.path)"
+          >
+            <span class="nav-star" aria-hidden="true">★</span>
+            <span class="truncate">{{ tool.name }}</span>
+          </button>
+        </template>
+        <div v-else class="nav-empty" data-testid="sidebar-fav-empty">
+          暂无收藏工具
+        </div>
+
+        <div class="nav-section-title">工具清单</div>
 
         <button
-          v-for="item in navItems"
-          :key="item.id"
+          v-for="tool in toolsStore.allTools"
+          :key="tool.id"
           type="button"
           class="nav-item"
-          :class="{ 'is-active': activeId === item.id }"
-          @click="handleSelect(item.id)"
+          :class="{ 'is-active': route.path === tool.path }"
+          :data-testid="`nav-tool-${tool.id}`"
+          @click="navigateTo(tool.path)"
         >
-          <span class="truncate">{{ item.name }}</span>
+          <span class="truncate">{{ tool.name }}</span>
         </button>
       </nav>
 
@@ -132,7 +156,32 @@ onBeforeUnmount(() => {
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <span class="topbar-title">个人效率小工具箱</span>
+
+          <div class="search-box">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              :value="toolsStore.searchQuery"
+              type="text"
+              class="search-input"
+              placeholder="搜索工具名称或关键词..."
+              aria-label="搜索工具"
+              data-testid="search-input"
+              @input="handleSearchInput"
+            >
+            <button
+              v-if="toolsStore.searchQuery"
+              type="button"
+              class="search-clear"
+              aria-label="清空搜索"
+              data-testid="search-clear-btn"
+              @click="toolsStore.clearSearch()"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         <button
@@ -142,7 +191,7 @@ onBeforeUnmount(() => {
           @click="toggleDark()"
         >
           <span aria-hidden="true">{{ isDark ? '☀' : '☾' }}</span>
-          <span>{{ isDark ? '亮色模式' : '暗黑模式' }}</span>
+          <span class="theme-label">{{ isDark ? '亮色模式' : '暗黑模式' }}</span>
         </button>
       </header>
 
@@ -255,6 +304,12 @@ onBeforeUnmount(() => {
   letter-spacing: 0.04em;
 }
 
+.nav-empty {
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .nav-item {
   width: 100%;
   padding: 10px 12px;
@@ -266,6 +321,7 @@ onBeforeUnmount(() => {
   font-size: 14px;
   display: flex;
   align-items: center;
+  gap: 8px;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
@@ -280,6 +336,12 @@ onBeforeUnmount(() => {
   background-color: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
   font-weight: 600;
+}
+
+.nav-star {
+  color: var(--accent);
+  font-size: 13px;
+  flex-shrink: 0;
 }
 
 .sidebar-footer {
@@ -301,11 +363,11 @@ onBeforeUnmount(() => {
   top: 0;
   z-index: 20;
   height: 60px;
-  padding: 0 16px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   background-color: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
   transition:
@@ -314,6 +376,7 @@ onBeforeUnmount(() => {
 }
 
 .topbar-left {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -334,13 +397,62 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-.topbar-title {
-  font-size: 15px;
-  font-weight: 600;
+.search-box {
+  position: relative;
+  flex: 1;
+  max-width: 360px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 32px 0 34px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background-color: var(--bg-page);
   color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-clear:hover {
+  color: var(--text-primary);
 }
 
 .theme-btn {
@@ -366,6 +478,10 @@ onBeforeUnmount(() => {
   color: var(--accent);
 }
 
+.theme-label {
+  display: none;
+}
+
 .main-content {
   flex: 1;
   padding: 24px 16px 40px;
@@ -375,6 +491,12 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 1024px;
   margin: 0 auto;
+}
+
+@media (min-width: 520px) {
+  .theme-label {
+    display: inline;
+  }
 }
 
 @media (min-width: 768px) {
